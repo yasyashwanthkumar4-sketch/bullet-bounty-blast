@@ -111,7 +111,7 @@ export const LEVELS: Level[] = [
   },
 ];
 
-LEVELS[3].portals = [
+LEVELS[3]!.portals = [
   { x: 180, y: 430, r: 30 },
   { x: 560, y: 520, r: 30 },
 ];
@@ -127,8 +127,8 @@ export type Sim = {
 export type Geo = {
   segs: Seg[];
   circles: Circle[];
-  portals?: [Circle, Circle];
-  wells?: { x: number; y: number; r: number; strength: number }[];
+  portals?: [Circle, Circle] | undefined;
+  wells?: { x: number; y: number; r: number; strength: number }[] | undefined;
 };
 
 export function buildGeo(level: Level, shieldOffset: number): Geo {

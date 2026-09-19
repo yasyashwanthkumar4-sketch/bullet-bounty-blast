@@ -104,9 +104,9 @@ export default function Game() {
   const [bounces, setBounces] = useState(0);
   const sessionCount = useRef(0);
 
-  const level: Level = LEVELS[levelIdx];
-  const skin = SKINS.find((s) => s.id === save.skin) ?? SKINS[0];
-  const trail = TRAILS.find((t) => t.id === save.trail) ?? TRAILS[0];
+  const level: Level = LEVELS[levelIdx] ?? LEVELS[0]!;
+  const skin = SKINS.find((s) => s.id === save.skin) ?? SKINS[0]!;
+  const trail = TRAILS.find((t) => t.id === save.trail) ?? TRAILS[0]!;
 
   const rt = useRef<Runtime>({
     sim: null,
@@ -138,7 +138,7 @@ export default function Game() {
 
   const resetLevel = useCallback(
     (idx: number) => {
-      const lv = LEVELS[idx];
+      const lv = LEVELS[idx] ?? LEVELS[0]!;
       rt.current.sim = null;
       rt.current.targets = lv.targets.map((t) => ({ ...t, alive: true, pulse: 0 }));
       rt.current.particles = [];
@@ -856,18 +856,18 @@ function draw(
 
   // portals
   if (level.portals) {
-    const colors = ["#22d3ee", "#a855f7"];
     level.portals.forEach((p, i) => {
+      const color = i === 0 ? "#22d3ee" : "#a855f7";
       ctx.save();
-      ctx.strokeStyle = colors[i];
-      ctx.shadowColor = colors[i];
+      ctx.strokeStyle = color;
+      ctx.shadowColor = color;
       ctx.shadowBlur = 18;
       ctx.lineWidth = 5;
       ctx.beginPath();
       ctx.ellipse(p.x, p.y, p.r * 0.7, p.r, Date.now() / 900, 0, Math.PI * 2);
       ctx.stroke();
       ctx.globalAlpha = 0.18;
-      ctx.fillStyle = colors[i];
+      ctx.fillStyle = color;
       ctx.fill();
       ctx.restore();
     });
