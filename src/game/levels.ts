@@ -7,6 +7,8 @@ export const W = 800;
 export const H = 600;
 export const WALL = 18;
 
+export type Target = Circle & { move?: { axis: "x" | "y"; range: number; speed: number } };
+
 export type Level = {
   id: number;
   name: string;
@@ -15,7 +17,8 @@ export type Level = {
   rects: Rect[];
   ramps: Seg[];
   circles: Circle[];
-  targets: Circle[];
+  targets: Target[];
+  coins?: Circle[];
   shield?: { x: number; y: number; w: number; h: number; range: number; speed: number };
   portals?: [Circle, Circle];
   wells?: { x: number; y: number; r: number; strength: number }[];
@@ -217,6 +220,35 @@ LEVELS[3]!.portals = [
   { x: 180, y: 430, r: 30 },
   { x: 560, y: 520, r: 30 },
 ];
+
+// Bonus coins & moving targets — coins are optional pickups worth 10 each.
+LEVELS[0]!.coins = [{ x: 400, y: 110, r: 10 }];
+LEVELS[1]!.coins = [{ x: 400, y: 60, r: 10 }];
+LEVELS[1]!.targets.forEach((t) => (t.move = { axis: "y", range: 70, speed: 90 }));
+LEVELS[2]!.coins = [
+  { x: 80, y: 80, r: 10 },
+  { x: 720, y: 80, r: 10 },
+];
+LEVELS[4]!.coins = [
+  { x: 400, y: 300, r: 10 },
+  { x: 220, y: 120, r: 10 },
+];
+LEVELS[5]!.coins = [{ x: 400, y: 160, r: 10 }];
+LEVELS[5]!.targets.forEach((t) => (t.move = { axis: "x", range: 60, speed: 110 }));
+LEVELS[6]!.coins = [
+  { x: 400, y: 300, r: 10 },
+  { x: 90, y: 200, r: 10 },
+];
+LEVELS[7]!.coins = [{ x: 400, y: 90, r: 10 }];
+LEVELS[8]!.coins = [
+  { x: 400, y: 90, r: 10 },
+  { x: 400, y: 520, r: 10 },
+];
+LEVELS[9]!.coins = [
+  { x: 250, y: 300, r: 10 },
+  { x: 700, y: 90, r: 10 },
+];
+LEVELS[9]!.targets[0]!.move = { axis: "y", range: 60, speed: 100 };
 
 export type Sim = {
   p: Vec;
