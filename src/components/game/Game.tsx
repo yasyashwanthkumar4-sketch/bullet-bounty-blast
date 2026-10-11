@@ -121,6 +121,9 @@ export default function Game() {
   const [interstitial, setInterstitial] = useState(false);
   const [skipIn, setSkipIn] = useState(3);
   const [doubled, setDoubled] = useState(false);
+  const [lastStars, setLastStars] = useState(0);
+  const [lastReward, setLastReward] = useState(100);
+  const [lastCoinsGot, setLastCoinsGot] = useState(0);
   const [bounces, setBounces] = useState(0);
   const sessionCount = useRef(0);
 
@@ -131,6 +134,8 @@ export default function Game() {
   const rt = useRef<Runtime>({
     sim: null,
     targets: [],
+    coins: [],
+    coinsGot: 0,
     particles: [],
     trail: [],
     shieldT: 0,
@@ -160,7 +165,9 @@ export default function Game() {
     (idx: number) => {
       const lv = LEVELS[idx] ?? LEVELS[0]!;
       rt.current.sim = null;
-      rt.current.targets = lv.targets.map((t) => ({ ...t, alive: true, pulse: 0 }));
+      rt.current.targets = lv.targets.map((t) => ({ ...t, alive: true, pulse: 0, cx: t.x, cy: t.y }));
+      rt.current.coins = (lv.coins ?? []).map((c) => ({ ...c, taken: false }));
+      rt.current.coinsGot = 0;
       rt.current.particles = [];
       rt.current.trail = [];
       rt.current.shieldT = 0;
@@ -244,11 +251,20 @@ export default function Game() {
       setPhase(won ? "win" : "lose");
       if (won) {
         sfx.win();
+        const b = rt.current.sim?.bounces ?? 0;
+        const stars = b <= 2 ? 3 : b <= 5 ? 2 : 1;
+        const got = rt.current.coinsGot;
+        const reward = 60 + stars * 20 + got * 10;
+        setLastStars(stars);
+        setLastReward(reward);
+        setLastCoinsGot(got);
+        const id = (LEVELS[levelIdx] ?? LEVELS[0]!).id;
         persist((s) => ({
           ...s,
-          coins: s.coins + 100,
+          coins: s.coins + reward,
           unlocked: Math.max(s.unlocked, Math.min(LEVELS.length, levelIdx + 2)),
           best: Math.max(s.best, levelIdx + 1),
+          stars: { ...s.stars, [id]: Math.max(s.stars[id] ?? 0, stars) },
         }));
       } else {
         sfx.lose();
@@ -287,6 +303,14 @@ export default function Game() {
       }
       const geo = buildGeo(level, shieldOffset);
 
+      // moving targets
+      for (const t of r.targets) {
+        if (!t.move) continue;
+        const off = pingpong(t.move.range, t.move.speed, r.shieldT) - t.move.range / 2;
+        t.cx = t.move.axis === "x" ? t.x + off : t.x;
+        t.cy = t.move.axis === "y" ? t.y + off : t.y;
+      }
+
       // physics
       if (r.phase === "fly" && r.sim) {
         const sub = 8;
@@ -296,11 +320,21 @@ export default function Game() {
           if (res === "portal") sfx.portal();
           for (const t of r.targets) {
             if (!t.alive) continue;
-            if (Math.hypot(t.x - r.sim.p.x, t.y - r.sim.p.y) < t.r + BULLET_R) {
+            if (Math.hypot(t.cx - r.sim.p.x, t.cy - r.sim.p.y) < t.r + BULLET_R) {
               t.alive = false;
-              explode(t.x, t.y, 45);
+              explode(t.cx, t.cy, 45);
               sfx.hit();
               r.flyTime = 0;
+            }
+          }
+          for (const c of r.coins) {
+            if (c.taken) continue;
+            if (Math.hypot(c.x - r.sim.p.x, c.y - r.sim.p.y) < c.r + BULLET_R) {
+              c.taken = true;
+              r.coinsGot += 1;
+              explode(c.x, c.y, 50);
+              r.shake = 3;
+              sfx.coin();
             }
           }
         }
@@ -537,11 +571,15 @@ export default function Game() {
             <Trophy className="h-7 w-7 text-neon-foreground" />
           </div>
           <h2 className="mt-3 text-2xl font-black">Level Cleared!</h2>
+          <p className="mt-2 text-3xl tracking-widest text-gold animate-pop">
+            {"★".repeat(lastStars)}
+            <span className="text-muted-foreground">{"★".repeat(3 - lastStars)}</span>
+          </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            {bounces} bounces · one bullet, no mercy.
+            {bounces} bounces · {lastCoinsGot} bonus coins grabbed
           </p>
           <p className="mt-3 inline-flex items-center gap-2 rounded-xl bg-surface-2 px-4 py-2 font-black text-gold">
-            <Coins className="h-5 w-5" /> +{doubled ? 200 : 100} Coins
+            <Coins className="h-5 w-5" /> +{doubled ? lastReward * 2 : lastReward} Coins
           </p>
           <div className="mt-5 grid gap-2">
             {!doubled ? (
@@ -552,7 +590,7 @@ export default function Game() {
                     label: "Double Coins (2x)",
                     onDone: () => {
                       setDoubled(true);
-                      persist((s) => ({ ...s, coins: s.coins + 100 }));
+                      persist((s) => ({ ...s, coins: s.coins + lastReward }));
                     },
                   })
                 }
@@ -813,9 +851,15 @@ function LevelSelect({ save, onPick }: { save: Save; onPick: (i: number) => void
               </div>
               <p className="mt-2 font-bold">{lv.name}</p>
               <p className="mt-1 text-xs text-muted-foreground">{lv.hint}</p>
-              <p className="mt-2 text-[11px] font-bold uppercase tracking-widest text-gold">
-                {lv.targets.length} targets · 1 bullet
-              </p>
+              <div className="mt-2 flex items-center justify-between">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-gold">
+                  {lv.targets.length} targets · 1 bullet
+                </p>
+                <span className="text-sm tracking-widest text-gold" aria-label={`${save.stars[lv.id] ?? 0} stars`}>
+                  {"★".repeat(save.stars[lv.id] ?? 0)}
+                  <span className="text-muted-foreground">{"★".repeat(3 - (save.stars[lv.id] ?? 0))}</span>
+                </span>
+              </div>
             </button>
           );
         })}
@@ -932,6 +976,20 @@ function draw(
   }
   ctx.restore();
 
+  // bonus coins
+  for (const c of r.coins) {
+    if (c.taken) continue;
+    ctx.save();
+    ctx.shadowColor = "#facc15";
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = "#facc15";
+    const sc = 1 + Math.sin(Date.now() / 180 + c.x) * 0.12;
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, c.r * Math.abs(Math.sin(Date.now() / 400 + c.y)) + 2, c.r * sc, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   // targets
   for (const t of r.targets) {
     if (!t.alive) continue;
@@ -940,17 +998,17 @@ function draw(
     ctx.shadowBlur = 16;
     ctx.fillStyle = "#f43f5e";
     ctx.beginPath();
-    ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+    ctx.arc(t.cx, t.cy, t.r, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
     ctx.fillStyle = "#fff1f2";
     ctx.beginPath();
-    ctx.arc(t.x, t.y, t.r * 0.45, 0, Math.PI * 2);
+    ctx.arc(t.cx, t.cy, t.r * 0.45, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = "rgba(255,255,255,0.8)";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(t.x, t.y, t.r + 6 + Math.sin(Date.now() / 220) * 2, 0, Math.PI * 2);
+    ctx.arc(t.cx, t.cy, t.r + 6 + Math.sin(Date.now() / 220) * 2, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
   }
