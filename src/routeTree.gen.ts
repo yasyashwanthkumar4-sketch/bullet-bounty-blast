@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BreakoutRouteImport } from './routes/breakout'
+import { Route as RunnerRouteImport } from './routes/runner'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const BreakoutRoute = BreakoutRouteImport.update({
   path: '/breakout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RunnerRoute = RunnerRouteImport.update({
+  id: '/runner',
+  path: '/runner',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/breakout': typeof BreakoutRoute
+  '/runner': typeof RunnerRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/breakout': typeof BreakoutRoute
+  '/runner': typeof RunnerRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/breakout': typeof BreakoutRoute
+  '/runner': typeof RunnerRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/breakout'
+  fullPaths: '/' | '/breakout' | '/runner'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/breakout'
-  id: '__root__' | '/' | '/breakout'
+  to: '/' | '/breakout' | '/runner'
+  id: '__root__' | '/' | '/breakout' | '/runner'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BreakoutRoute: typeof BreakoutRoute
+  RunnerRoute: typeof RunnerRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BreakoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/runner': {
+      id: '/runner'
+      path: '/runner'
+      fullPath: '/runner'
+      preLoaderRoute: typeof RunnerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BreakoutRoute: BreakoutRoute,
+  RunnerRoute: RunnerRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
