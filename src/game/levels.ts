@@ -109,6 +109,108 @@ export const LEVELS: Level[] = [
     ],
     wells: [{ x: 400, y: 300, r: 150, strength: 260000 }],
   },
+  {
+    id: 6,
+    name: "The Funnel",
+    hint: "Thread the needle between the ramps, then bank down to the targets.",
+    spawn: { x: 400, y: 70 },
+    rects: [...border, { x: 250, y: 300, w: 300, h: 22 }],
+    ramps: [
+      { x1: 150, y1: 200, x2: 330, y2: 280 },
+      { x1: 650, y1: 200, x2: 470, y2: 280 },
+    ],
+    circles: [{ x: 400, y: 480, r: 34 }],
+    targets: [
+      { x: 120, y: 520, r: 20 },
+      { x: 680, y: 520, r: 20 },
+    ],
+  },
+  {
+    id: 7,
+    name: "Portal Maze",
+    hint: "Chain both portals — the exit flings you across the map.",
+    spawn: { x: 90, y: 90 },
+    rects: [
+      ...border,
+      { x: 250, y: 18, w: 24, h: 400 },
+      { x: 520, y: 182, w: 24, h: 400 },
+    ],
+    ramps: [{ x1: 274, y1: 500, x2: 420, y2: 582 }],
+    circles: [{ x: 660, y: 120, r: 36 }],
+    targets: [
+      { x: 400, y: 120, r: 20 },
+      { x: 700, y: 500, r: 20 },
+      { x: 120, y: 480, r: 20 },
+    ],
+    portals: [
+      { x: 120, y: 300, r: 28 },
+      { x: 400, y: 480, r: 28 },
+    ],
+  },
+  {
+    id: 8,
+    name: "Twin Shields",
+    hint: "Two patrols, one gap. Shoot when both shields slide away.",
+    spawn: { x: 400, y: 540 },
+    rects: [
+      ...border,
+      { x: 0, y: 220, w: 300, h: 22 },
+      { x: 500, y: 220, w: 300, h: 22 },
+      { x: 0, y: 400, w: 300, h: 22 },
+      { x: 500, y: 400, w: 300, h: 22 },
+    ],
+    ramps: [],
+    circles: [],
+    targets: [
+      { x: 120, y: 120, r: 20 },
+      { x: 680, y: 120, r: 20 },
+      { x: 400, y: 310, r: 18 },
+    ],
+    shield: { x: 300, y: 220, w: 120, h: 22, range: 200, speed: 220 },
+  },
+  {
+    id: 9,
+    name: "Orbital Decay",
+    hint: "Two gravity wells. Sling the bullet around them like a comet.",
+    spawn: { x: 700, y: 520 },
+    rects: [...border, { x: 360, y: 250, w: 80, h: 100 }],
+    ramps: [{ x1: 18, y1: 582, x2: 180, y2: 470 }],
+    circles: [],
+    targets: [
+      { x: 100, y: 100, r: 20 },
+      { x: 700, y: 100, r: 20 },
+      { x: 100, y: 520, r: 20 },
+    ],
+    wells: [
+      { x: 260, y: 300, r: 130, strength: 300000 },
+      { x: 560, y: 300, r: 130, strength: -180000 },
+    ],
+  },
+  {
+    id: 10,
+    name: "Grand Finale",
+    hint: "Everything at once: portals, a shield, and a hungry black hole.",
+    spawn: { x: 90, y: 520 },
+    rects: [
+      ...border,
+      { x: 380, y: 18, w: 24, h: 240 },
+      { x: 380, y: 380, w: 24, h: 202 },
+    ],
+    ramps: [{ x1: 560, y1: 582, x2: 782, y2: 460 }],
+    circles: [{ x: 220, y: 180, r: 40 }],
+    targets: [
+      { x: 620, y: 120, r: 20 },
+      { x: 700, y: 330, r: 20 },
+      { x: 480, y: 520, r: 18 },
+      { x: 160, y: 420, r: 18 },
+    ],
+    shield: { x: 404, y: 258, w: 140, h: 22, range: 240, speed: 180 },
+    portals: [
+      { x: 140, y: 300, r: 28 },
+      { x: 600, y: 480, r: 28 },
+    ],
+    wells: [{ x: 600, y: 240, r: 120, strength: 200000 }],
+  },
 ];
 
 LEVELS[3]!.portals = [
