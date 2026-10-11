@@ -509,7 +509,21 @@ export default function Game() {
         </header>
 
         {screen === "menu" ? (
-          <LevelSelect save={save} onPick={startLevel} />
+          <>
+            <Link
+              to="/breakout"
+              className="mt-4 flex items-center justify-between rounded-2xl border border-violet bg-surface p-4 transition-all hover:shadow-[0_0_30px_-12px_var(--violet)]"
+            >
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-violet">Bonus Game</p>
+                <p className="font-black">Neon Breakout</p>
+                <p className="text-xs text-muted-foreground">Smash bricks wave after wave</p>
+              </div>
+              <span className="rounded-lg bg-violet px-3 py-1.5 text-sm font-bold">Play</span>
+            </Link>
+            <LevelSelect save={save} onPick={startLevel} />
+          </>
+
         ) : (
           <div className="mt-3">
             <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_0_60px_-30px_var(--neon)]">
