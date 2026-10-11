@@ -92,7 +92,7 @@ function addToWallet(coins: number) {
   try {
     const raw = window.localStorage.getItem(STORE_KEY);
     const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
-    const current = Number(parsed.coins ?? 0) || 0;
+    const current = Number(parsed["coins"] ?? 0) || 0;
     window.localStorage.setItem(STORE_KEY, JSON.stringify({ ...parsed, coins: current + coins }));
   } catch {
     /* wallet update is best-effort */
