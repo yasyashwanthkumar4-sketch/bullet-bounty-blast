@@ -117,8 +117,6 @@ export default function Runner() {
     if (s.phase === "run") return;
     sfx.unlockAudio();
     sfx.fire();
-    const keepBest = s.phase === "ready" ? 0 : 0;
-    void keepBest;
     s.phase = "run";
     s.lives = 3;
     s.got = 0;

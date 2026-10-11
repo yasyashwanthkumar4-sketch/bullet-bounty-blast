@@ -522,6 +522,17 @@ export default function Game() {
               </div>
               <span className="rounded-lg bg-violet px-3 py-1.5 text-sm font-bold">Play</span>
             </Link>
+            <Link
+              to="/runner"
+              className="mt-3 flex items-center justify-between rounded-2xl border border-neon bg-surface p-4 transition-all hover:shadow-[0_0_30px_-12px_var(--neon)]"
+            >
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-neon">Bonus Game</p>
+                <p className="font-black">Neon Dash</p>
+                <p className="text-xs text-muted-foreground">Endless run · coins go to your wallet</p>
+              </div>
+              <span className="rounded-lg bg-neon px-3 py-1.5 text-sm font-bold">Play</span>
+            </Link>
             <LevelSelect save={save} onPick={startLevel} />
           </>
 
