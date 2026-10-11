@@ -46,6 +46,7 @@ type Save = {
   ownedTrails: string[];
   skin: string;
   trail: string;
+  stars: Record<number, number>;
 };
 
 const DEFAULT_SAVE: Save = {
@@ -56,6 +57,7 @@ const DEFAULT_SAVE: Save = {
   ownedTrails: ["none"],
   skin: "gold",
   trail: "none",
+  stars: {},
 };
 
 type Phase = "aim" | "fly" | "win" | "lose";
@@ -65,7 +67,18 @@ type Particle = { x: number; y: number; vx: number; vy: number; life: number; hu
 
 type Runtime = {
   sim: Sim | null;
-  targets: { x: number; y: number; r: number; alive: boolean; pulse: number }[];
+  targets: {
+    x: number;
+    y: number;
+    r: number;
+    alive: boolean;
+    pulse: number;
+    cx: number;
+    cy: number;
+    move?: { axis: "x" | "y"; range: number; speed: number };
+  }[];
+  coins: { x: number; y: number; r: number; taken: boolean }[];
+  coinsGot: number;
   particles: Particle[];
   trail: { x: number; y: number; life: number }[];
   shieldT: number;
@@ -74,6 +87,13 @@ type Runtime = {
   phase: Phase;
   shake: number;
 };
+
+/** Ping-pong offset 0..range..0 for a moving part. */
+function pingpong(range: number, speed: number, t: number): number {
+  const period = (range * 2) / speed;
+  const tt = t % period;
+  return tt < period / 2 ? tt * speed : (period - tt) * speed;
+}
 
 function loadSave(): Save {
   if (typeof window === "undefined") return DEFAULT_SAVE;
